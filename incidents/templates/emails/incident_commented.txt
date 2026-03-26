@@ -1,0 +1,17 @@
+New Comment on Incident
+
+A new comment has been posted on the following incident:
+
+**Incident #{{ incident.id }}: {{ incident.title }}**
+
+**Comment from:** {{ commenter.username }}
+
+---
+{{ comment_text }}
+---
+
+Log in to view the full incident and discussion.
+
+---
+Incident Management System
+Do not reply to this email.

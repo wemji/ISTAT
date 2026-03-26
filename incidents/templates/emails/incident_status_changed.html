@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #06b6d4; color: white; padding: 20px; border-radius: 5px; }
+        .content { background: #f8fafc; padding: 20px; margin: 20px 0; border-left: 4px solid #06b6d4; }
+        .status-box { display: flex; justify-content: space-between; align-items: center; margin: 15px 0; }
+        .status { padding: 8px 12px; border-radius: 20px; font-weight: bold; }
+        .old { background: #e5e7eb; color: #374151; }
+        .new { background: #dbeafe; color: #0c4a6e; }
+        .arrow { color: #64748b; margin: 0 10px; font-weight: bold; }
+        .button { background: #06b6d4; color: white; padding: 12px 20px; border-radius: 5px; text-decoration: none; display: inline-block; margin: 20px 0; }
+        .footer { color: #64748b; font-size: 12px; margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Incident Status Updated</h2>
+        </div>
+        
+        <div class="content">
+            <h3>{{ incident.title }}</h3>
+            <p style="color: #64748b;">Incident #{{ incident.id }}</p>
+            
+            <div style="background: white; padding: 15px; border-radius: 5px; margin: 15px 0;">
+                <div class="status-box">
+                    <div>
+                        <p style="margin: 0 0 5px 0; font-size: 12px; color: #64748b;">Previous Status</p>
+                        <span class="status old">{{ old_status }}</span>
+                    </div>
+                    <span class="arrow">→</span>
+                    <div>
+                        <p style="margin: 0 0 5px 0; font-size: 12px; color: #64748b;">New Status</p>
+                        <span class="status new">{{ new_status }}</span>
+                    </div>
+                </div>
+                
+                <p style="margin-top: 15px; font-size: 14px;">
+                    <strong>Updated by:</strong> {{ updated_by.username }}
+                </p>
+                
+                <p style="margin-top: 10px; font-size: 14px;">
+                    <strong>Priority:</strong> {{ incident.get_priority_display }}
+                </p>
+                
+                {% if incident.resolution_notes %}
+                <div style="background: #f1f5f9; padding: 10px; border-radius: 3px; margin-top: 15px;">
+                    <p style="margin: 0 0 5px 0; font-weight: bold; font-size: 12px; color: #64748b; text-transform: uppercase;">Resolution Notes</p>
+                    <p style="margin: 0;">{{ incident.resolution_notes }}</p>
+                </div>
+                {% endif %}
+            </div>
+            
+            <center>
+                <a href="http://127.0.0.1:8000/incident/{{ incident.id }}/" class="button">View Incident</a>
+            </center>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated notification from the Incident Management System.<br/>
+            Please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html>

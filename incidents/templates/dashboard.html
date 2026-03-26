@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Incident Management System{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-title">
+        <i class="bi bi-speedometer2"></i> Dashboard
+    </div>
+    <div class="hero-subtitle">Manage and track all reported incidents</div>
+</div>
+
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body py-4">
+                <div style="font-size: 2.5rem; color: #2563eb; font-weight: bold;">
+                    {{ total_incidents }}
+                </div>
+                <p class="text-muted mb-0">
+                    <i class="bi bi-file-text"></i> Total Incidents
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body py-4">
+                <div style="font-size: 2.5rem; color: #f59e0b; font-weight: bold;">
+                    {{ pending_count }}
+                </div>
+                <p class="text-muted mb-0">
+                    <i class="bi bi-hourglass-split"></i> Pending
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body py-4">
+                <div style="font-size: 2.5rem; color: #06b6d4; font-weight: bold;">
+                    {{ in_progress_count }}
+                </div>
+                <p class="text-muted mb-0">
+                    <i class="bi bi-play-circle"></i> In Progress
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body py-4">
+                <div style="font-size: 2.5rem; color: #10b981; font-weight: bold;">
+                    {{ resolved_count }}
+                </div>
+                <p class="text-muted mb-0">
+                    <i class="bi bi-check-circle"></i> Resolved
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="card mb-4">
+    <div class="card-header bg-light">
+        <h6 class="mb-0 fw-bold">
+            <i class="bi bi-funnel"></i> Filter & Search
+        </h6>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                {{ filter_form.search }}
+            </div>
+            <div class="col-md-2">
+                {{ filter_form.priority }}
+            </div>
+            <div class="col-md-2">
+                {{ filter_form.status }}
+            </div>
+            <div class="col-md-3">
+                <div class="d-flex align-items-end gap-2">
+                    <div class="flex-grow-1">
+                        <div class="form-check">
+                            {{ filter_form.assigned_to_me }}
+                            <label class="form-check-label" for="id_assigned_to_me">
+                                {{ filter_form.assigned_to_me.label }}
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="bi bi-search"></i> Filter
+                    </button>
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-clockwise"></i> Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div class="row mb-3">
+    <div class="col-md-12 d-flex justify-content-between align-items-center">
+        <h3 style="margin: 0; color: #1e293b;">
+            <i class="bi bi-list-check"></i> Incidents
+            {% if total_incidents > 0 %}
+                <span class="badge bg-secondary">{{ total_incidents }}</span>
+            {% endif %}
+        </h3>
+        <a href="{% url 'create_incident' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Report New Incident
+        </a>
+    </div>
+</div>
+
+
+{% if incidents %}
+    <div class="row">
+        {% for incident in incidents %}
+            <div class="col-lg-6 col-xl-4 mb-4">
+                <a href="{% url 'incident_detail' incident.id %}" class="card incident-card priority-{{ incident.priority }} text-decoration-none" 
+                     style="cursor: pointer; transition: all 0.3s ease; display: block; color: inherit;">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0" style="flex: 1;">
+                                <i class="bi bi-exclamation-circle"></i> {{ incident.title }}
+                            </h5>
+                            <span class="badge-priority badge-{{ incident.priority }}">
+                                {{ incident.get_priority_display }}
+                            </span>
+                        </div>
+
+                        <p class="card-text text-muted small mb-3" style="min-height: 40px;">
+                            {{ incident.description|truncatewords:15 }}
+                        </p>
+
+                        <div class="mb-3">
+                            <span class="badge-status status-{{ incident.status }}">
+                                <i class="bi bi-circle-fill"></i> {{ incident.get_status_display }}
+                            </span>
+                            {% if incident.is_overdue %}
+                                <span class="badge bg-danger ms-1">
+                                    <i class="bi bi-exclamation-triangle"></i> Overdue
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="row g-2 mb-3" style="font-size: 0.85rem;">
+                            <div class="col-6">
+                                <div class="text-muted">
+                                    <i class="bi bi-person"></i> Reporter
+                                </div>
+                                <strong>{{ incident.reported_by.username }}</strong>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted">
+                                    <i class="bi bi-tag"></i> Category
+                                </div>
+                                <strong>{{ incident.category }}</strong>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted">
+                                    <i class="bi bi-calendar"></i> Created
+                                </div>
+                                <strong>{{ incident.created_at|date:"M d" }}</strong>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted">
+                                    <i class="bi bi-hourglass-split"></i> Days Open
+                                </div>
+                                <strong>{{ incident.get_days_open }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="border-top pt-2">
+                            <small class="text-muted d-block mb-2">
+                                <i class="bi bi-person-check"></i> Assigned To:
+                            </small>
+                            <strong>
+                                {% if incident.assigned_to %}
+                                    <span class="badge bg-success">{{ incident.assigned_to.username }}</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Unassigned</span>
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div class="d-flex gap-2 pt-3 mt-3 border-top">
+                            {% if user.is_staff %}
+                                <a href="{% url 'assign_incident' incident.id %}" class="btn btn-sm btn-success flex-grow-1"
+                                   onclick="event.stopPropagation();">
+                                    <i class="bi bi-check-circle"></i> {% if incident.assigned_to %}Reassign{% else %}Assign{% endif %}
+                                </a>
+                            {% endif %}
+                            <a href="{% url 'incident_detail' incident.id %}" class="btn btn-sm btn-primary flex-grow-1"
+                               onclick="event.stopPropagation();">
+                                <i class="bi bi-arrow-right"></i> View Details
+                            </a>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+
+
+    <div class="text-center mt-4 mb-4">
+        <p class="text-muted">
+            Showing {{ incidents|length }} of {{ total_incidents }} incidents
+        </p>
+    </div>
+{% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-inbox" style="font-size: 3rem; color: #cbd5e1;"></i>
+            <h4 class="mt-3 text-muted">No incidents found</h4>
+            <p class="text-muted mb-3">
+                {% if request.GET %}
+                    Try adjusting your filters or 
+                {% else %}
+                    Great! Everything is running smoothly. 
+                {% endif %}
+            </p>
+            <div class="btn-group" role="group">
+                <a href="{% url 'create_incident' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Report an Incident
+                </a>
+                {% if request.GET %}
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-clockwise"></i> Clear Filters
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

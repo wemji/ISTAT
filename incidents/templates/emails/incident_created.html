@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #ef4444; color: white; padding: 20px; border-radius: 5px; }
+        .content { background: #f8fafc; padding: 20px; margin: 20px 0; border-left: 4px solid #ef4444; }
+        .details { background: white; padding: 15px; margin: 10px 0; border: 1px solid #e2e8f0; border-radius: 5px; }
+        .priority-badge { 
+            display: inline-block; 
+            padding: 8px 12px; 
+            border-radius: 20px; 
+            font-weight: bold;
+            color: white;
+        }
+        .priority-critical { background: #dc2626; }
+        .priority-medium { background: #f59e0b; }
+        .priority-low { background: #10b981; }
+        .button { background: #ef4444; color: white; padding: 12px 20px; border-radius: 5px; text-decoration: none; display: inline-block; margin: 20px 0; }
+        .footer { color: #64748b; font-size: 12px; margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>🚨 New Incident Reported</h2>
+        </div>
+        
+        <div class="content">
+            <p>A new incident has been reported and requires attention.</p>
+            
+            <div class="details">
+                <h3>{{ incident.title }}</h3>
+                <p style="color: #64748b; margin: 5px 0;">Incident #{{ incident.id }} • Created {{ incident.created_at|date:"M d, Y" }}</p>
+                
+                <div style="margin-top: 15px; padding: 15px; background: #fff5f5; border-radius: 5px; border-left: 4px solid #ef4444;">
+                    <div style="margin: 10px 0;">
+                        <strong>Priority:</strong>
+                        {% if priority_level == 'Critical' %}
+                            <span class="priority-badge priority-critical" style="margin-left: 10px;">{{ priority_level }}</span>
+                        {% elif priority_level == 'Medium' %}
+                            <span class="priority-badge priority-medium" style="margin-left: 10px;">{{ priority_level }}</span>
+                        {% else %}
+                            <span class="priority-badge priority-low" style="margin-left: 10px;">{{ priority_level }}</span>
+                        {% endif %}
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <strong>Category:</strong> {{ incident.category }}
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <strong>Reported By:</strong> {{ incident.reported_by.get_full_name|default:incident.reported_by.username }}
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <strong>Status:</strong> {{ incident.get_status_display }}
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <p style="margin: 10px 0;"><strong>📝 Description:</strong></p>
+                    <div style="background: #f1f5f9; padding: 15px; border-radius: 5px; border-left: 3px solid #3b82f6; line-height: 1.8;">
+                        {{ incident.description|linebreaks }}
+                    </div>
+                </div>
+                </div>
+            </div>
+            
+            <center>
+                <a href="http://127.0.0.1:8000/incident/{{ incident.id }}/" class="button">Review & Assign Incident</a>
+            </center>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated notification from the Incident Management System.<br/>
+            Please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html>

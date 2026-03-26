@@ -1,0 +1,19 @@
+Hello {{ recipient_name }},
+
+The following incident has been assigned to you:
+
+**Incident #{{ incident.id }}: {{ incident.title }}**
+
+- **Priority:** {{ incident.get_priority_display }}
+- **Category:** {{ incident.category }}
+- **Status:** {{ incident.get_status_display }}
+- **Reported By:** {{ incident.reported_by.username }}
+- **Description:** {{ incident.description }}
+
+**Assigned by:** {{ assigned_by.username }}
+
+Please log in to the system to view the full incident details and start working on it.
+
+---
+Incident Management System
+Do not reply to this email.

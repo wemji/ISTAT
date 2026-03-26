@@ -1,0 +1,21 @@
+Incident Status Updated
+
+The status of the following incident has been changed:
+
+**Incident #{{ incident.id }}: {{ incident.title }}**
+
+- **Priority:** {{ incident.get_priority_display }}
+- **Previous Status:** {{ old_status }}
+- **New Status:** {{ new_status }}
+- **Updated By:** {{ updated_by.username }}
+
+{% if incident.resolution_notes %}
+**Resolution Notes:**
+{{ incident.resolution_notes }}
+{% endif %}
+
+Log in to view full incident details.
+
+---
+Incident Management System
+Do not reply to this email.

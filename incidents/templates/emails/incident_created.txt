@@ -1,0 +1,38 @@
+🚨 NEW INCIDENT REPORT
+====================================================
+
+A new incident has been reported and needs attention:
+
+Incident #{{ incident.id }}: {{ incident.title }}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DETAILS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Priority:    {{ priority_level }}
+Category:    {{ incident.category }}
+Status:      {{ incident.get_status_display }}
+Reported by: {{ incident.reported_by.get_full_name|default:incident.reported_by.username }}
+Date:        {{ incident.created_at|date:"M d, Y H:i" }}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DESCRIPTION:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+{{ incident.description }}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ACTION REQUIRED:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Please log in to the system to:
+- Review the incident details
+- Assign it to a team member
+- Update the status
+- Add comments if needed
+
+Incident ID: #{{ incident.id }}
+
+---
+Incident Management System
+Do not reply to this email.

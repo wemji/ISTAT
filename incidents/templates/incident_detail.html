@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ incident.title }} - Incident Details{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<div class="row">
+
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header bg-light border-bottom-0 py-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h3 class="mb-0">
+                            <i class="bi bi-exclamation-circle"></i> {{ incident.title }}
+                        </h3>
+                        <small class="text-muted">#{{ incident.id }}</small>
+                    </div>
+                    <span class="badge-priority badge-{{ incident.priority }}">
+                        {{ incident.get_priority_display }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="mb-4 pb-3 border-bottom">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <small class="text-muted d-block"><i class="bi bi-circle-fill"></i> Status</small>
+                            <h5 class="mb-0">
+                                <span class="badge-status status-{{ incident.status }}">
+                                    {{ incident.get_status_display }}
+                                </span>
+                            </h5>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block"><i class="bi bi-hourglass-split"></i> Days Open</small>
+                            <h5 class="mb-0">
+                                <strong>{{ days_open }}</strong> days
+                                {% if is_overdue %}
+                                    <span class="badge bg-danger ms-2">
+                                        <i class="bi bi-exclamation-triangle"></i> SLA Overdue
+                                    </span>
+                                {% endif %}
+                            </h5>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4 pb-3 border-bottom">
+                    <h6 class="fw-bold mb-2">
+                        <i class="bi bi-file-text"></i> Description
+                    </h6>
+                    <p class="text-muted">{{ incident.description }}</p>
+                </div>
+
+                <div class="mb-4 pb-3 border-bottom">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <small class="text-muted d-block"><i class="bi bi-tag"></i> Category</small>
+                            <strong>{{ incident.category }}</strong>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block"><i class="bi bi-graph-up"></i> Priority</small>
+                            <strong>{{ incident.get_priority_display }}</strong>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block"><i class="bi bi-person"></i> Reported By</small>
+                            <strong>{{ incident.reported_by.username }}</strong>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block"><i class="bi bi-person-check"></i> Assigned To</small>
+                            <strong>
+                                {% if incident.assigned_to %}
+                                    {{ incident.assigned_to.username }}
+                                {% else %}
+                                    <span style="color: #ef4444;">Unassigned</span>
+                                {% endif %}
+                            </strong>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block"><i class="bi bi-calendar-event"></i> Created</small>
+                            <strong>{{ incident.created_at|date:"M d, Y H:i" }}</strong>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block"><i class="bi bi-arrow-clockwise"></i> Updated</small>
+                            <strong>{{ incident.updated_at|date:"M d, Y H:i" }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                {% if incident.resolution_notes %}
+                <div class="mb-4 pb-3 border-bottom">
+                    <h6 class="fw-bold mb-2">
+                        <i class="bi bi-check-circle"></i> Resolution Notes
+                    </h6>
+                    <p class="text-muted">{{ incident.resolution_notes }}</p>
+                </div>
+                {% endif %}
+
+                <div class="mt-4">
+                    <h6 class="fw-bold mb-3">Actions</h6>
+                    <div class="btn-group flex-wrap gap-2" role="group">
+                        {% if user == incident.reported_by or user.is_staff %}
+                            <a href="{% url 'edit_incident' incident.id %}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                        {% endif %}
+                        
+                        {% if user.is_staff or user == incident.assigned_to %}
+                            <a href="{% url 'update_incident_status' incident.id %}" class="btn btn-sm btn-info">
+                                <i class="bi bi-arrow-repeat"></i> Update Status
+                            </a>
+                        {% endif %}
+                        
+                        {% if user.is_staff %}
+                            <a href="{% url 'assign_incident' incident.id %}" class="btn btn-sm btn-success">
+                                <i class="bi bi-check-circle"></i> {% if incident.assigned_to %}Reassign{% else %}Assign{% endif %}
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+     
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0 fw-bold">
+                    <i class="bi bi-clock-history"></i> Activity Timeline
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if history %}
+                    <div class="timeline">
+                        {% for event in history %}
+                            {% if forloop.last %}
+                            <div class="mb-3 pb-3" style="margin-bottom: 0; border: none;">
+                            {% else %}
+                            <div class="mb-3 pb-3 border-bottom">
+                            {% endif %}
+                                <div class="d-flex gap-3">
+                                    <div>
+                                        <span class="badge bg-primary">
+                                            <i class="bi bi-dot"></i>
+                                        </span>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <strong>{{ event.get_action_display }}</strong>
+                                        {% if event.changed_by %}
+                                            <small class="text-muted">by {{ event.changed_by.username }}</small>
+                                        {% endif %}
+                                        <br>
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar"></i> {{ event.created_at|date:"M d, Y H:i" }}
+                                        </small>
+                                        {% if event.description %}
+                                            <p class="mb-0 mt-1 text-muted small">{{ event.description }}</p>
+                                        {% endif %}
+                                        {% if event.old_value or event.new_value %}
+                                            <small class="text-muted d-block">
+                                                Changed from <code>{{ event.old_value }}</code> to <code>{{ event.new_value }}</code>
+                                            </small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No activity yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-light">
+                <h6 class="mb-0 fw-bold">
+                    <i class="bi bi-chat-left-text"></i> Comments & Discussion
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="comment" value="1">
+                        <div class="mb-3">
+                            {{ comment_form.text }}
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary">
+                            <i class="bi bi-send"></i> Post Comment
+                        </button>
+                    </form>
+                </div>
+
+                {% if comments %}
+                    <div class="comments-list">
+                        {% for comment in comments %}
+                            {% if forloop.last %}
+                            <div class="mb-3 pb-3" style="border: none;">
+                            {% else %}
+                            <div class="mb-3 pb-3" style="border-bottom: 1px solid #e5e7eb;">
+                            {% endif %}
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <strong>{{ comment.author.username }}</strong>
+                                        <small class="text-muted d-block">
+                                            <i class="bi bi-calendar"></i> {{ comment.created_at|date:"M d, Y H:i" }}
+                                        </small>
+                                    </div>
+                                </div>
+                                <p class="mb-0 text-muted">{{ comment.text }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No comments yet. Be the first to comment!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header bg-light">
+                <h6 class="mb-0 fw-bold">
+                    <i class="bi bi-info-circle"></i> Incident Summary
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Status</small>
+                    <span class="badge-status status-{{ incident.status }}">
+                        {{ incident.get_status_display }}
+                    </span>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Priority</small>
+                    <span class="badge-priority badge-{{ incident.priority }}">
+                        {{ incident.get_priority_display }}
+                    </span>
+                </div>
+                {% if incident.get_days_open > 0 %}
+                    <div class="mb-3">
+                        <small class="text-muted d-block mb-1">Days Open</small>
+                        <strong>{{ incident.get_days_open }} days</strong>
+                    </div>
+                {% endif %}
+                <div>
+                    <small class="text-muted d-block mb-1">Comment Count</small>
+                    <strong>{{ comments.count }} comments</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header bg-light">
+                <h6 class="mb-0 fw-bold">
+                    <i class="bi bi-person"></i> Reporter
+                </h6>
+            </div>
+            <div class="card-body">
+                <strong>{{ incident.reported_by.username }}</strong>
+                <br>
+                <small class="text-muted">{{ incident.reported_by.email }}</small>
+            </div>
+        </div>
+
+        {% if incident.assigned_to %}
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0 fw-bold">
+                        <i class="bi bi-person-check"></i> Assigned To
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <strong>{{ incident.assigned_to.username }}</strong>
+                    <br>
+                    <small class="text-muted">{{ incident.assigned_to.email }}</small>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

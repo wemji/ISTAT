@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #2563eb; color: white; padding: 20px; border-radius: 5px; }
+        .content { background: #f8fafc; padding: 20px; margin: 20px 0; border-left: 4px solid #2563eb; }
+        .details { background: white; padding: 15px; margin: 10px 0; border: 1px solid #e2e8f0; border-radius: 5px; }
+        .label { font-weight: bold; color: #1e293b; }
+        .button { background: #2563eb; color: white; padding: 12px 20px; border-radius: 5px; text-decoration: none; display: inline-block; margin: 20px 0; }
+        .footer { color: #64748b; font-size: 12px; margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Incident Assigned</h2>
+        </div>
+        
+        <div class="content">
+            <p>Hello {{ recipient_name }},</p>
+            <p>The following incident has been assigned to you:</p>
+            
+            <div class="details">
+                <h3>{{ incident.title }}</h3>
+                <p style="color: #64748b; margin: 0;">Incident #{{ incident.id }}</p>
+                
+                <div style="margin-top: 15px;">
+                    <p><span class="label">Priority:</span> 
+                        {% if incident.priority == 'critical' %}
+                            <span style="background: #dc2626; color: white; padding: 4px 8px; border-radius: 3px;">
+                                {{ incident.get_priority_display }}
+                            </span>
+                        {% elif incident.priority == 'medium' %}
+                            <span style="background: #d97706; color: white; padding: 4px 8px; border-radius: 3px;">
+                                {{ incident.get_priority_display }}
+                            </span>
+                        {% else %}
+                            <span style="background: #10b981; color: white; padding: 4px 8px; border-radius: 3px;">
+                                {{ incident.get_priority_display }}
+                            </span>
+                        {% endif %}
+                    </p>
+                    <p><span class="label">Category:</span> {{ incident.category }}</p>
+                    <p><span class="label">Status:</span> {{ incident.get_status_display }}</p>
+                    <p><span class="label">Reported By:</span> {{ incident.reported_by.username }}</p>
+                    <p><span class="label">Description:</span></p>
+                    <p style="background: #f1f5f9; padding: 10px; border-radius: 3px;">{{ incident.description }}</p>
+                </div>
+                
+                <p style="margin-top: 15px; font-size: 14px; color: #64748b;">
+                    <strong>Assigned by:</strong> {{ assigned_by.username }}
+                </p>
+            </div>
+            
+            <center>
+                <a href="http://127.0.0.1:8000/incident/{{ incident.id }}/" class="button">View Incident Details</a>
+            </center>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated notification from the Incident Management System.<br/>
+            Please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html>

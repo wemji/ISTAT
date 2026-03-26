@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Incident Management System{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; justify-content: center; min-height: 80vh;">
+    <div class="auth-card">
+        <div class="auth-title">
+            <i class="bi bi-person-plus"></i> Create Account
+        </div>
+        <p class="auth-subtitle">Join our incident management system</p>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="id_username" class="form-label">
+                    <i class="bi bi-person"></i> Username
+                </label>
+                <input type="text" name="username" id="id_username" class="form-control" 
+                       placeholder="Choose a username" required>
+                {% if form.username.errors %}
+                    <small class="text-danger d-block mt-1">{{ form.username.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label for="id_email" class="form-label">
+                    <i class="bi bi-envelope"></i> Email
+                </label>
+                <input type="email" name="email" id="id_email" class="form-control" 
+                       placeholder="your@email.com" required>
+                {% if form.email.errors %}
+                    <small class="text-danger d-block mt-1">{{ form.email.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label for="id_password1" class="form-label">
+                    <i class="bi bi-lock"></i> Password
+                </label>
+                <input type="password" name="password1" id="id_password1" class="form-control" 
+                       placeholder="Create a strong password" required>
+                {% if form.password1.errors %}
+                    <small class="text-danger d-block mt-1">{{ form.password1.errors.0 }}</small>
+                {% endif %}
+                <small class="text-muted d-block mt-1">
+                    <i class="bi bi-info-circle"></i> Password must be at least 8 characters
+                </small>
+            </div>
+
+            <div class="mb-3">
+                <label for="id_password2" class="form-label">
+                    <i class="bi bi-lock"></i> Confirm Password
+                </label>
+                <input type="password" name="password2" id="id_password2" class="form-control" 
+                       placeholder="Confirm your password" required>
+                {% if form.password2.errors %}
+                    <small class="text-danger d-block mt-1">{{ form.password2.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+                <i class="bi bi-person-plus"></i> Create Account
+            </button>
+        </form>
+
+        <div style="text-align: center; color: #64748b;">
+            <p>Already have an account? 
+                <a href="{% url 'login' %}" class="auth-link">Login here</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

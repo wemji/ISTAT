@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #8b5cf6; color: white; padding: 20px; border-radius: 5px; }
+        .content { background: #f8fafc; padding: 20px; margin: 20px 0; border-left: 4px solid #8b5cf6; }
+        .comment-box { background: white; padding: 15px; border-left: 4px solid #8b5cf6; border-radius: 5px; margin: 15px 0; }
+        .comment-author { font-weight: bold; color: #1e293b; margin-bottom: 10px; }
+        .comment-text { white-space: pre-wrap; color: #475569; font-size: 14px; }
+        .button { background: #8b5cf6; color: white; padding: 12px 20px; border-radius: 5px; text-decoration: none; display: inline-block; margin: 20px 0; }
+        .footer { color: #64748b; font-size: 12px; margin-top: 30px; border-top: 1px solid #e2e8f0; padding-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>New Comment on Incident</h2>
+        </div>
+        
+        <div class="content">
+            <h3>{{ incident.title }}</h3>
+            <p style="color: #64748b;">Incident #{{ incident.id }}</p>
+            
+            <div class="comment-box">
+                <div class="comment-author">
+                    <i class="bi bi-person-circle"></i> {{ commenter.username }}
+                </div>
+                <div class="comment-text">{{ comment_text }}</div>
+            </div>
+            
+            <center>
+                <a href="http://127.0.0.1:8000/incident/{{ incident.id }}/" class="button">View Incident & Comment</a>
+            </center>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated notification from the Incident Management System.<br/>
+            Please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html>
