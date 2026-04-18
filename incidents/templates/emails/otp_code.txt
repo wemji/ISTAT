@@ -1,0 +1,10 @@
+Hello {{ user.username }},
+
+Your one-time code for Saint Bridget School Incident System is: {{ code }}
+
+This code is valid for 15 minutes.
+
+If you did not request this code, please contact the SAO office immediately.
+
+Thank you,
+SAO Office

@@ -48,6 +48,8 @@ INSTALLED_APPS = [
     'incidents',
 ]
 
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -140,5 +142,10 @@ EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', 587))
 EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True') == 'True'
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', 'ramirezwemji@gmail.com')
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', 'zicspmwspovbqxxi')
+
+# Use a Gmail App Password / SMTP OTP for secure authentication.
+# EMAIL_APP_PASSWORD is preferred; EMAIL_HOST_PASSWORD is still supported for backward compatibility.
+EMAIL_APP_PASSWORD = os.getenv('EMAIL_APP_PASSWORD')
+EMAIL_HOST_PASSWORD = EMAIL_APP_PASSWORD or os.getenv('EMAIL_HOST_PASSWORD', 'zicspmwspovbqxxi')
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@incidentsystem.com')
+SAO_OFFICE_EMAIL = os.getenv('SAO_OFFICE_EMAIL', 'saooffice@saintbridgetschool.edu')

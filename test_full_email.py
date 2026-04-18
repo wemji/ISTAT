@@ -5,6 +5,7 @@ import django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'incident_system.settings')
 django.setup()
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from incidents.models import Incident
 from incidents.email import send_incident_created_email
@@ -39,7 +40,7 @@ print("=" * 70)
 try:
     result = send_incident_created_email(incident)
     print(f"\n✓ Email sent successfully! Result: {result}")
-    print(f"\nCheck your email at: {user.email}")
+    print(f"\nCheck your email at: {settings.SAO_OFFICE_EMAIL}")
     print("The email should include:")
     print(f"  - Incident #{incident.id}: {incident.title}")
     print(f"  - Description: {incident.description}")

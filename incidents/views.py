@@ -1,17 +1,20 @@
+import secrets
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.db.models import Q
-from .models import Incident, Comment, IncidentHistory
+from .models import Incident, Comment, IncidentHistory, EmailOTP
 from .forms import (
     IncidentForm, EditIncidentForm, IncidentStatusForm, AssignIncidentForm,
-    CommentForm, IncidentFilterForm, RegisterForm
+    CommentForm, IncidentFilterForm, RegisterForm, OTPForm
 )
 from .utils import classify_priority
 from .email import (
     send_incident_created_email, send_assignment_email,
-    send_status_update_email, send_comment_email
+    send_status_update_email, send_comment_email, send_otp_email
 )
 from django.contrib.auth.models import User
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
 from django.http import HttpResponseForbidden
@@ -27,6 +30,22 @@ def log_incident_action(incident, action, user, description="", old_value="", ne
         old_value=old_value,
         new_value=new_value
     )
+
+
+def _generate_otp_code():
+    return f"{secrets.randbelow(10**6):06d}"
+
+
+def _send_user_otp(user, purpose):
+    code = _generate_otp_code()
+    EmailOTP.objects.create(user=user, code=code, purpose=purpose)
+    return send_otp_email(user, code, purpose)
+
+
+def _otp_session_data(request, user, purpose):
+    request.session['otp_user_id'] = user.id
+    request.session['otp_purpose'] = purpose
+    request.session.modified = True
 
 
 @login_required
@@ -298,14 +317,95 @@ def assign_incident(request, id):
 
 
 def register(request):
-    """User registration"""
+    """User registration with OTP verification."""
     if request.method == 'POST':
         form = RegisterForm(request.POST)
         if form.is_valid():
-            form.save()
-            messages.success(request, 'Account created successfully! Please log in.')
-            return redirect('login')
+            user = form.save(commit=False)
+            user.is_active = False
+            user.save()
+
+            if _send_user_otp(user, 'register'):
+                _otp_session_data(request, user, 'register')
+                messages.success(request, 'Account created. A verification code has been sent to your email.')
+                return redirect('verify_otp')
+
+            messages.error(request, 'Unable to send OTP email. Please contact SAO office.')
+            return redirect('register')
     else:
         form = RegisterForm()
 
     return render(request, 'register.html', {'form': form})
+
+
+def login_view(request):
+    """Custom login view that sends OTP to a valid user email."""
+    error = None
+    username = ''
+
+    if request.method == 'POST':
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '')
+        user = User.objects.filter(username=username).first()
+
+        if user is None or not user.check_password(password):
+            error = 'Invalid username or password.'
+        elif not user.email:
+            error = 'This account does not have a valid email address.'
+        else:
+            if _send_user_otp(user, 'login'):
+                _otp_session_data(request, user, 'login')
+                messages.info(request, 'A login OTP has been sent to your email address.')
+                return redirect('verify_otp')
+            error = 'Unable to send login OTP. Please contact SAO office.'
+
+    return render(request, 'registration/login.html', {'error': error, 'username': username})
+
+
+def verify_otp(request):
+    """Verify the user OTP and complete login or registration."""
+    user_id = request.session.get('otp_user_id')
+    purpose = request.session.get('otp_purpose')
+
+    if not user_id or not purpose:
+        messages.error(request, 'OTP session expired. Please login again.')
+        return redirect('login')
+
+    user = User.objects.filter(id=user_id).first()
+    if not user:
+        messages.error(request, 'Unable to verify your OTP. Please try again.')
+        return redirect('login')
+
+    if request.method == 'POST':
+        form = OTPForm(request.POST)
+        if form.is_valid():
+            code = form.cleaned_data['code'].strip()
+            otp = EmailOTP.objects.filter(
+                user=user,
+                purpose=purpose,
+                code=code,
+                used=False
+            ).order_by('-created_at').first()
+
+            if otp is None or otp.is_expired():
+                messages.error(request, 'Invalid or expired OTP code.')
+            else:
+                otp.used = True
+                otp.save()
+                if not user.is_active:
+                    user.is_active = True
+                    user.save()
+
+                login(request, user)
+                request.session.pop('otp_user_id', None)
+                request.session.pop('otp_purpose', None)
+                messages.success(request, 'OTP verified successfully. Welcome!')
+                return redirect('dashboard')
+    else:
+        form = OTPForm()
+
+    return render(request, 'otp_verify.html', {
+        'form': form,
+        'purpose': purpose,
+        'user_email': user.email,
+    })

@@ -73,6 +73,19 @@ class CommentForm(forms.ModelForm):
             }),
         }
 
+class OTPForm(forms.Form):
+    code = forms.CharField(
+        max_length=6,
+        required=True,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Enter the 6-digit OTP',
+            'autocomplete': 'one-time-code',
+        }),
+        label='OTP Code'
+    )
+
+
 class IncidentFilterForm(forms.Form):
     PRIORITY_FILTER = [('', 'All Priorities')] + list(Incident.PRIORITY_CHOICES)
     STATUS_FILTER = [('', 'All Statuses')] + list(Incident.STATUS_CHOICES)

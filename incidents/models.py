@@ -96,3 +96,26 @@ class IncidentHistory(models.Model):
         return f"{self.incident.title} - {self.action}"
     
 
+
+class EmailOTP(models.Model):
+    PURPOSE_CHOICES = [
+        ('register', 'Register'),
+        ('login', 'Login'),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='email_otps')
+    code = models.CharField(max_length=6)
+    purpose = models.CharField(max_length=20, choices=PURPOSE_CHOICES)
+    created_at = models.DateTimeField(auto_now_add=True)
+    used = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"OTP {self.code} for {self.user.username} ({self.purpose})"
+
+    def is_expired(self):
+        from datetime import timedelta
+        return self.created_at + timedelta(minutes=15) < timezone.now()
+

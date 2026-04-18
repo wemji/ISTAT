@@ -16,6 +16,7 @@ print(f"EMAIL_HOST: {settings.EMAIL_HOST}")
 print(f"EMAIL_PORT: {settings.EMAIL_PORT}")
 print(f"EMAIL_USE_TLS: {settings.EMAIL_USE_TLS}")
 print(f"EMAIL_HOST_USER: {settings.EMAIL_HOST_USER}")
+print(f"EMAIL_APP_PASSWORD: {'SET' if settings.EMAIL_APP_PASSWORD else 'NOT SET'}")
 print(f"EMAIL_HOST_PASSWORD: {'*' * len(settings.EMAIL_HOST_PASSWORD) if settings.EMAIL_HOST_PASSWORD else 'NOT SET'}")
 print("=" * 60)
 

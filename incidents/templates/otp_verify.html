@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}OTP Verification - Incident Management System{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; justify-content: center; min-height: 80vh;">
+    <div class="auth-card">
+        <div class="auth-title">
+            <i class="bi bi-shield-lock"></i> OTP Verification
+        </div>
+        <p class="auth-subtitle">Enter the 6-digit code sent to {{ user_email }}.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="mb-3">
+                {{ form.code.label_tag }}
+                {{ form.code }}
+                {% if form.code.errors %}
+                    <small class="text-danger d-block mt-1">{{ form.code.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+                Verify OTP
+            </button>
+        </form>
+
+        <div style="text-align: center; color: #64748b;">
+            <p>If you did not receive the code, please check your email or contact the SAO office.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

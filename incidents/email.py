@@ -4,9 +4,17 @@ Email utility functions for sending incident notifications
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
+from django.conf import settings
 import logging
 
 logger = logging.getLogger(__name__)
+
+
+def _get_sao_office_recipients():
+    """Return the SAO office email address as recipient list."""
+    if getattr(settings, 'SAO_OFFICE_EMAIL', None):
+        return [settings.SAO_OFFICE_EMAIL]
+    return []
 
 
 def send_incident_notification(incident, action, user, context=None):
@@ -83,6 +91,11 @@ def send_incident_notification(incident, action, user, context=None):
                 'priority_level': incident.get_priority_display(),
             }
         
+        # Override recipient list to SAO office only if configured.
+        sao_recipients = _get_sao_office_recipients()
+        if sao_recipients:
+            recipients = sao_recipients
+
         if not recipients or not template_name:
             return False
         
@@ -100,7 +113,7 @@ def send_incident_notification(incident, action, user, context=None):
         email = EmailMultiAlternatives(
             subject=subject,
             body=plain_message,
-            from_email='noreply@incidentsystem.com',
+            from_email=settings.EMAIL_HOST_USER,
             to=recipients
         )
         email.attach_alternative(html_message, 'text/html')
@@ -111,6 +124,34 @@ def send_incident_notification(incident, action, user, context=None):
     
     except Exception as e:
         logger.error(f"Failed to send email notification: {str(e)}")
+        return False
+
+
+def send_otp_email(user, code, purpose='login'):
+    """Send a one-time OTP code to the user's email."""
+    try:
+        subject = f"Saint Bridget School OTP Verification"
+        context = {
+            'user': user,
+            'code': code,
+            'purpose': purpose,
+        }
+        html_message = render_to_string('emails/otp_code.html', context)
+        plain_message = render_to_string('emails/otp_code.txt', context)
+
+        email = EmailMultiAlternatives(
+            subject=subject,
+            body=plain_message,
+            from_email=settings.EMAIL_HOST_USER,
+            to=[user.email]
+        )
+        email.attach_alternative(html_message, 'text/html')
+        email.send(fail_silently=False)
+
+        logger.info(f"OTP email sent to {user.email} for {purpose}")
+        return True
+    except Exception as e:
+        logger.error(f"Failed to send OTP email: {str(e)}")
         return False
 
 

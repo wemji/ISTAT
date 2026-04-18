@@ -10,12 +10,14 @@
         </div>
         <p class="auth-subtitle">Access your incident management dashboard</p>
 
-        {% if form.errors %}
+        {% if error %}
             <div class="error-message">
                 <strong><i class="bi bi-exclamation-circle"></i> Login Failed</strong>
-                <p>Invalid username or password. Please try again.</p>
+                <p>{{ error }}</p>
             </div>
         {% endif %}
+
+        <p class="auth-info">A one-time verification code will be sent to your email after successful login.</p>
 
         <form method="post" novalidate>
             {% csrf_token %}
@@ -25,7 +27,7 @@
                     <i class="bi bi-person"></i> Username
                 </label>
                 <input type="text" name="username" id="id_username" class="form-control" 
-                       placeholder="Enter your username" required autofocus>
+                       placeholder="Enter your username" required autofocus value="{{ username }}">
             </div>
 
             <div class="mb-3">
